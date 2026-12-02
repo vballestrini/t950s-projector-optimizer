@@ -81,14 +81,21 @@ Measured on the reference unit:
 
 | | Before | After |
 |---|---|---|
-| Apps compiled to native code (`speed`) | 2 | 83 |
-| Apps still at `verify` | 97 | 17 (large apps waiting for usage profiles; Android compiles them while idle) |
+| Code files (dex) compiled to native code with `speed` | 2 | 83 |
+| Code files still at `verify` (not compiled ahead of time) | 97 | 15, see below |
 | Animations | 1.0x | 0.5x |
 | Disabled apps | 0 | 5 |
 | Free storage | 2.8 GB | 2.5 GB (compilation used about 320 MB) |
 | Ads (`doubleclick.net`) | resolved | blocked (`127.0.0.1`) |
 
-All 112 compile commands reported `Success`.
+All 112 compile commands reported `Success`. Counts come from `dumpsys package dexopt` and are per code file
+(dex), not per app. The 15 entries still at `verify`:
+
+- 4 disabled apps (print spooler, superuser, calendar and contacts sync): disabled apps are not compiled.
+- 8 secondary modules of Google Play services, which Google updates and compiles on its own schedule.
+- WebView and Disney+, compiled with `speed-profile`: they reach native code after Android records usage
+  profiles and runs its idle compilation.
+- `com.yablio.sendfilestotv`, which reported `Success` but kept a `verify` entry.
 
 ## How to use
 
@@ -99,8 +106,9 @@ winget install Google.PlatformTools
 ```
 
 On the projector, turn on developer options (usually **Settings > Device Preferences > About**, press
-**Build** 7 times), then **Developer options > USB debugging**. Connect the USB cable and accept the
-"Allow USB debugging?" prompt on the projector screen.
+**Build** 7 times), then **Developer options > USB debugging**, and connect the USB cable. This firmware does
+not ask to authorize the computer (`ro.adb.secure` is not set), so it connects immediately; see
+[Security](#security).
 
 ```powershell
 .\otimizar-t950s.ps1                        # USB, only device attached: backup, animations, apps, compilation
@@ -192,9 +200,20 @@ integration) once Home Assistant controls it.
 ## Security
 
 - The firmware is a `userdebug` build signed with test keys, and **ADB runs as root**.
-- While USB debugging is on, ADB also listens on the network (port 5555): anyone on your Wi-Fi can take full
-  control of the projector.
+- ADB **does not ask for authorization**: `ro.adb.secure` is not set, so no "Allow USB debugging?" prompt
+  appears and any computer is accepted.
+- The firmware itself sets `service.adb.tcp.port=5555` and `persist.sys.usb.config=adb`, so while USB debugging
+  is on, ADB also listens on the network: anyone on your Wi-Fi can take full control of the projector, without
+  any prompt.
 - **Turn off USB debugging when you finish.** The optimizer reminds you at the end.
+- Turning it off should stop ADB, but this was **not verified** on this firmware, and the properties above could
+  bring it back at boot. Check from Windows after turning it off **and again after a restart**:
+
+  ```powershell
+  Test-NetConnection <projector-ip> -Port 5555   # TcpTestSucceeded must be False
+  ```
+
+  If the port stays open, keep the projector on an isolated (guest) Wi-Fi network.
 - `/system/xbin/su` can only be run by the `shell` group (ADB), so apps cannot use it. The vendor's root manager
   app is disabled by the optimizer.
 - `backup/` holds your projector's settings and is excluded from git.
