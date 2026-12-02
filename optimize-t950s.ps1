@@ -1,10 +1,10 @@
 # Speeds up the T950S projector (Amlogic T950S, Android 13, model t950s_be311) over ADB.
-# Every change is reversible with .\restaurar-t950s.ps1
+# Every change is reversible with .\restore-t950s.ps1
 #
 # Usage:
-#   .\otimizar-t950s.ps1                      # USB, only device attached
-#   .\otimizar-t950s.ps1 -Ip 192.168.0.15     # over the network
-#   .\otimizar-t950s.ps1 -BlockAds            # also block ad and tracking domains with Private DNS
+#   .\optimize-t950s.ps1                      # USB, only device attached
+#   .\optimize-t950s.ps1 -Ip 192.168.0.15     # over the network
+#   .\optimize-t950s.ps1 -BlockAds            # also block ad and tracking domains with Private DNS
 #
 # Options:
 #   -BlockAds              system-wide Private DNS that drops ad/tracking domains (no app installed).

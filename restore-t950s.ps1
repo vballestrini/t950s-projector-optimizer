@@ -1,8 +1,8 @@
-# Undoes what otimizar-t950s.ps1 changed, using the snapshot it saved in .\backup
+# Undoes what optimize-t950s.ps1 changed, using the snapshot it saved in .\backup
 #
 # Usage:
-#   .\restaurar-t950s.ps1                  # settings, DNS and disabled packages back to the original
-#   .\restaurar-t950s.ps1 -ResetCompile    # also discard the native compilation (slow)
+#   .\restore-t950s.ps1                  # settings, DNS and disabled packages back to the original
+#   .\restore-t950s.ps1 -ResetCompile    # also discard the native compilation (slow)
 param(
   [string]$Serial,
   [string]$Ip,
