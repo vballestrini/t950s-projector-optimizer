@@ -1,0 +1,4 @@
+# Snapshot of the user's projector: private, never commit.
+backup/
+adb.exe
+AdbWin*.dll
