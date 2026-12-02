@@ -17,6 +17,7 @@ rewritten for this board after confirming that neither that project nor
 - [How to undo](#how-to-undo)
 - [Ad blocking](#ad-blocking)
 - [Home screen (Android TV look)](#home-screen-android-tv-look)
+- [Netflix](#netflix)
 - [Home Assistant and Google Home](#home-assistant-and-google-home)
 - [Security](#security)
 - [Not possible](#not-possible)
@@ -169,19 +170,45 @@ on the projector.
 |---|---|
 | Built-in `com.google.android.leanbacklauncher` | Installed, but this build has **no home activity**: it cannot be the home screen |
 | Google "Android TV Home" (`tvlauncher`) or Google TV (Mi Box, Chromecast) | Only on Google-certified devices; sideloaded copies usually crash and come from untrusted sites |
-| **Projectivy Launcher** (Play Store, free) | Works; Android TV-style layout and themes. Uses more RAM than the HTC launcher. |
+| **Projectivy Launcher** (Play Store, free) | **In use on the reference unit** (version 4.74). Android TV-style layout and themes; uses more RAM than the HTC launcher. |
 
-To use Projectivy, install it from the Play Store on the projector, then:
+The HTC launcher cannot be cleaned up: its big Netflix, YouTube and Google Play tiles are hard-coded in the app
+(Netflix cannot be installed on this projector, see below). Only its bottom row of favorites is stored in a
+database (`table_favorites` in `/data/user_de/0/com.htc.htclauncherhighenglishd08/databases/htc_launcher.db`).
+
+What was done on the reference unit:
+
+1. Installed Projectivy Launcher from the Play Store.
+2. Compiled it: `adb shell cmd package compile -m speed com.spocky.projengmenu`
+3. Made it the home screen:
+   `adb shell cmd package set-home-activity com.spocky.projengmenu/.ui.home.MainActivity`
+4. Disabled the HTC launcher (it is a system app, so it is disabled, not uninstalled):
+   `adb shell pm disable-user --user 0 com.htc.htclauncherhighenglishd08`, and added it to
+   `backup/disabled-by-optimizer.txt` so `restaurar-t950s.ps1` brings it back.
+5. Finished Projectivy's welcome screens on the projector.
+
+Everything the HTC tiles opened is still available as an app in Projectivy: projector settings
+(`com.htc.htcsettings`, which also has keystone correction), HDMI input (`com.droidlogic.android.tv`), Android
+settings and the file browser.
+
+Back to the HTC launcher: run `.
+estaurar-t950s.ps1`, or by hand:
 
 ```powershell
-adb shell cmd package set-home-activity com.spocky.projengmenu/.ui.home.MainActivity
-```
-
-Back to the original launcher:
-
-```powershell
+adb shell pm enable com.htc.htclauncherhighenglishd08
 adb shell cmd package set-home-activity com.htc.htclauncherhighenglishd08/com.htc.activity.HomeActivity
 ```
+
+Before the switch, the HTC launcher's favorites (Disney+, HBO Max, Prime Video, YouTube) were removed and the
+database saved as `backup/htc_launcher.db`. To put it back, stop the launcher, `adb push` the file to the path
+above, then run `chown system:system` and `restorecon` on it.
+
+## Netflix
+
+Not installable: the Play Store shows "your device isn't compatible" for both the TV app (`com.netflix.ninja`)
+and the phone app (`com.netflix.mediaclient`), because Netflix requires a Google-certified device. Sideloaded
+APKs usually fail or play in low quality, and Netflix blocks screen mirroring. The working option is a certified
+streaming stick (Chromecast with Google TV, Fire TV Stick, Mi TV Stick) in one of the projector's HDMI inputs.
 
 ## Home Assistant and Google Home
 

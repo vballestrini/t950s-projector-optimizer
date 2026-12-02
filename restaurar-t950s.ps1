@@ -13,6 +13,7 @@ Import-Module (Join-Path $PSScriptRoot 'lib\Projector.psm1') -Force
 
 $backupFolder = Join-Path $PSScriptRoot 'backup'
 $disabledLog = Join-Path $backupFolder 'disabled-by-optimizer.txt'
+$vendorHome = 'com.htc.htclauncherhighenglishd08/com.htc.activity.HomeActivity'
 $touchedSettings = 'window_animation_scale', 'transition_animation_scale', 'animator_duration_scale',
                    'private_dns_mode', 'private_dns_specifier', 'ntp_server'
 
@@ -31,6 +32,9 @@ try {
     }
     Remove-Item $disabledLog -Confirm:$false
   }
+  # The vendor launcher may have been disabled in favor of Projectivy: make it the home screen again.
+  Invoke-ProjectorShell "cmd package set-home-activity $vendorHome" | Out-Null
+  Write-Host 'Original home screen (HTC launcher) restored'
 
   if ($ResetCompile) {
     Write-Host 'Discarding native compilation (this takes a while)...'
